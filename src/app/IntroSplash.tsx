@@ -7,6 +7,10 @@ function alreadyPlayed() {
   try { return sessionStorage.getItem(KEY) === '1'; } catch { return false; }
 }
 
+export function markIntroPlayed() {
+  try { sessionStorage.setItem(KEY, '1'); } catch { /* storage unavailable */ }
+}
+
 // A navy disc centred on (cx, cy) big enough to cover the screen. Its gradient is pinned to the
 // viewport so it looks identical to a full-screen navy field until it starts shrinking.
 function discStyle(cx: number, cy: number): CSSProperties {
@@ -33,7 +37,7 @@ export default function IntroSplash() {
   useEffect(() => {
     if (!show) return;
     const done = () => {
-      try { sessionStorage.setItem(KEY, '1'); } catch { /* private mode */ }
+      markIntroPlayed();
       setShow(false);
     };
     const f = field.current, c = disc.current, s = seal.current;
