@@ -1,0 +1,15 @@
+node_modules
+dist
+*.tsbuildinfo
+.env
+.env.local
+.superpowers
+artifacts/
+*.keystore
+*.jks
+
+# Python tools
+tools/.env
+tools/out/
+__pycache__/
+.pytest_cache/

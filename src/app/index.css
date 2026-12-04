@@ -1,0 +1,284 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@500;600&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap');
+@import 'tailwindcss';
+
+/* SMCBI theme: the royal blue and white of the college seal. "gold" tokens are now the seal's lighter blue highlight. */
+@theme {
+  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-cond: 'IBM Plex Sans Condensed', 'IBM Plex Sans', sans-serif;
+  --font-serif: 'Source Serif 4', Georgia, serif;
+
+  --color-ink: #172b4d;
+  --color-muted: #5a6680;
+  --color-chalk: #eaf0f8;
+  --color-panel: #ffffff;
+  --color-line: #e3e9f2;
+  --color-rail: #1b4686;
+  --color-rail-2: #2a5aa3;
+  --color-accent: #1f4f99;
+  --color-accent-soft: #e8f0fb;
+  --color-gold: #6fa3ea;
+  --color-gold-soft: #e8f0fb;
+
+  --color-free: #22c55e;
+  --color-inuse: #3b82f6;
+  --color-reserved: #f59e0b;
+  --color-broken: #ef4444;
+}
+
+html, body, #root { height: 100%; }
+/* app-like on phones: the page never pans sideways (wide parts scroll inside their own box), no bounce or pull-to-refresh, no grey tap flash or double-tap zoom */
+html, body { overflow-x: clip; overscroll-behavior: none; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+/* iPhones zoom into any field under 16px when it is tapped */
+@media (max-width: 767px) { input, select, textarea { font-size: 16px; } }
+body {
+  background: var(--color-chalk);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: 'tnum';
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 2px; }
+
+@media (min-width: 768px) {
+  :root:has([data-desktop-sidebar]) { --modal-right: .75rem; }
+  :root:has([data-desktop-sidebar="expanded"]) { --modal-left: 17.5rem; }
+  :root:has([data-desktop-sidebar="collapsed"]) { --modal-left: 6rem; }
+  .app-modal {
+    left: var(--modal-left, 0px);
+    right: var(--modal-right, 0px);
+    max-width: calc(100vw - var(--modal-left, 0px) - var(--modal-right, 0px) - 2rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* Body-level modal drawer stays pinned to the viewport, including over the 3D labs. */
+html:has(.side-drawer[open]), body:has(.side-drawer[open]) { overflow: hidden; }
+.side-drawer {
+  position: fixed; inset: 0 0 0 auto; margin: 0; width: min(100vw, 28rem);
+  max-width: 100vw; height: 100dvh; max-height: 100dvh;
+  transform: translateX(100%); transition: transform .8s cubic-bezier(.4, 0, .2, 1);
+}
+.side-drawer[data-state="open"] { transform: translateX(0); transition-duration: 1s; transition-timing-function: cubic-bezier(.22, .68, 0, 1); }
+.side-drawer::backdrop { background: transparent; transition: background-color .8s ease; }
+.side-drawer[data-state="open"]::backdrop { background: rgb(10 24 48 / .42); }
+@media (prefers-reduced-motion: reduce) {
+  .side-drawer, .side-drawer::backdrop { transition: none; }
+}
+
+/* Flat chart surfaces use the existing light and dark palette. */
+.chart-card {
+  border: 1px solid var(--color-line);
+  border-radius: .875rem;
+  background: var(--color-panel);
+}
+.chart-inset {
+  border: 1px solid var(--color-line);
+  border-radius: .625rem;
+  background: var(--color-panel);
+}
+.chart-meter { height: .5rem; overflow: hidden; border-radius: 999px; background: var(--color-chalk); }
+.chart-meter.chart-meter-compact { height: .25rem; }
+@media (min-width: 40rem) { .chart-meter.chart-meter-compact { height: .375rem; } }
+.chart-meter-fill { height: 100%; border-radius: inherit; background: var(--color-accent); }
+.small-pill { display: inline-flex; align-items: center; border-radius: 999px; padding: .125rem .5rem; font-size: .75rem; font-weight: 500; line-height: 1rem; }
+
+/* Status LED: the one visual motif used everywhere a PC status appears. */
+.led {
+  display: inline-block; width: .625rem; height: .625rem; border-radius: 9999px;
+  box-shadow: 0 0 0 2px color-mix(in srgb, currentColor 22%, transparent), 0 0 8px currentColor;
+  background: currentColor;
+}
+
+/* Navy band with a fine diagonal weave, used on the sidebar, sign-in panel and page hero. */
+.navy-weave {
+  background-color: var(--color-rail);
+  background-image:
+    radial-gradient(120% 60% at 0% 0%, rgb(255 255 255 / .14), transparent 60%),
+    linear-gradient(180deg, #2457a4, #183e7a);
+}
+
+/* Soft card used across the dashboard (rounded, airy shadow, no heavy border). */
+.card { background: var(--color-panel); border-radius: 1rem; box-shadow: 0 1px 2px rgb(23 43 77 / .05), 0 8px 24px -12px rgb(27 70 134 / .18); }
+
+/* Light/Dark switch: the new theme grows as a circle from the click (view transition); otherwise colours fade */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { z-index: 2; }
+html.liquid-switching::view-transition-new(root) {
+  animation: theme-reveal 1300ms cubic-bezier(.45,0,.2,1) both;
+}
+@keyframes theme-reveal {
+  from { clip-path: circle(0px at var(--theme-x) var(--theme-y)); }
+  to { clip-path: circle(var(--theme-radius) at var(--theme-x) var(--theme-y)); }
+}
+html.liquid-switching *, html.liquid-switching ::before, html.liquid-switching ::after { transition: none !important; }
+html.theme-fade *, html.theme-fade ::before, html.theme-fade ::after { transition: background-color .8s, color .8s, border-color .8s, fill .8s !important; }
+
+/* ---- Dark mode (Light / Dark switch in the top bar): the same tokens, night values ---- */
+html.dark {
+  color-scheme: dark;
+  --color-ink: #e7ecf6;
+  --color-muted: #96a3bb;
+  --color-chalk: #10131d;
+  --color-panel: #181c29;
+  --color-line: #2a3145;
+  --color-accent: #6d8ff0;
+  --color-accent-soft: #1f2a46;
+  --color-gold-soft: #1f2a46;
+}
+/* Labs page backdrop behind the 3D view / floor plan */
+.labs-bg { background-color: #dfe5ee; }
+html.dark .labs-bg { background-color: var(--color-chalk); }
+/* the floor plan drawing is light by design: dim it at night instead of repainting every piece */
+html.dark svg[aria-label$="floor plan"] { filter: brightness(.8) contrast(1.05); }
+/* white pills with dark text (e.g. the selected lab tab) become dark pills with light text */
+html.dark .bg-white:is(.text-slate-900, .text-ink, .text-rail):not(.navy-weave *) { color: var(--color-ink); }
+html.dark :is([class*='text-violet-6'], [class*='text-violet-7'], [class*='text-violet-8'], [class*='text-violet-9']) { filter: brightness(1.9) saturate(1.1); }
+html.dark [class*='bg-violet-2'] { background-color: rgb(167 139 250 / .2); }
+html.dark .card { box-shadow: 0 1px 2px rgb(0 0 0 / .4), 0 10px 28px -14px rgb(0 0 0 / .7); }
+/* surfaces written as plain white become dark panels */
+html.dark .bg-white:not(.navy-weave *) { background-color: var(--color-panel); }
+html.dark [class*="bg-white/"]:not(.navy-weave *):not([class*="text-white"]) { background-color: rgb(255 255 255 / .05); }
+html.dark .soft-card { background: linear-gradient(180deg, #1a1f2e 0%, #171c2a 55%, #13283a 100%); border-color: rgb(255 255 255 / .06); box-shadow: 0 30px 70px -36px rgb(0 0 0 / .8); }
+html.dark .soft-pill { background: linear-gradient(180deg, #232a3d, #1d3446); border-color: rgb(255 255 255 / .08); color: var(--color-ink); }
+html.dark .soft-round { background: #232a3d; color: var(--color-ink); }
+html.dark .soft-chip { background: rgb(255 255 255 / .07); }
+/* light status tints stay readable on dark */
+html.dark :is([class*='bg-amber-50'], [class*='bg-amber-100'], [class*='bg-emerald-50'], [class*='bg-red-50'], [class*='bg-rose-50'], [class*='bg-blue-50'],
+  [class*='bg-violet-50'], [class*='bg-teal-50'], [class*='bg-slate-100'], [class*='bg-zinc-100']) { background-color: rgb(255 255 255 / .07); }
+html.dark :is([class*='text-amber-7'], [class*='text-amber-8'], [class*='text-amber-9'], [class*='text-emerald-7'], [class*='text-emerald-8'], [class*='text-emerald-9'],
+  [class*='text-red-7'], [class*='text-red-8'], [class*='text-rose-6'], [class*='text-rose-7'], [class*='text-blue-9'], [class*='text-violet-9'],
+  [class*='text-teal-9'], [class*='text-slate-7'], [class*='text-zinc-6']) { filter: brightness(1.9) saturate(1.1); }
+
+/* Soft "glass" look (Calendar): pale grey fading to aqua, white glowing rim, deep soft shadow, big radius. */
+.soft-card {
+  border-radius: 2rem;
+  background: linear-gradient(180deg, #f4f5f6 0%, #e7edf0 45%, #cdeef3 100%);
+  border: 3px solid rgb(255 255 255 / .9);
+  box-shadow: 0 40px 80px -36px rgb(15 23 42 / .28), 0 2px 6px rgb(15 23 42 / .04), inset 0 1px 0 #fff;
+}
+/* frosted pill button ("Get in touch") */
+.soft-pill {
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgb(255 255 255 / .75), rgb(214 242 246 / .85));
+  border: 2px solid #fff;
+  box-shadow: 0 8px 20px -12px rgb(14 116 144 / .45);
+  color: var(--color-ink); font-weight: 600;
+  transition: transform .25s, box-shadow .25s;
+}
+.soft-pill:hover { box-shadow: 0 10px 24px -10px rgb(14 116 144 / .55); }
+.soft-pill:active { transform: scale(.97); }
+/* round white icon button */
+.soft-round {
+  display: grid; place-items: center; border-radius: 999px; background: #fff; color: var(--color-ink);
+  box-shadow: 0 8px 20px -10px rgb(15 23 42 / .3);
+  transition: transform .25s;
+}
+.soft-round:active { transform: scale(.94); }
+/* little tag ("Figma") */
+.soft-chip { border-radius: 999px; background: rgb(255 255 255 / .6); padding: .25rem .75rem; }
+
+/* ---- Motion: pages arrive in order (title, then cards one by one, then list rows); bars grow; menu slides in ---- */
+@keyframes rise { from { opacity: 0; transform: translateY(14px) scale(.985); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes word-in { from { opacity: 0; transform: translateY(.35em); filter: blur(8px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes toast-in { from { opacity: 0; transform: translateY(16px) scale(.96); } to { opacity: 1; transform: none; } }
+.toast-in { animation: toast-in .6s cubic-bezier(.2,.9,.3,1.2) both; }
+@keyframes notification-arrive {
+  0% { opacity: 0; transform: translateY(24px) scale(.94); }
+  65% { opacity: 1; transform: translateY(-4px) scale(1.01); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes notification-leave { to { opacity: 0; transform: translateX(36px) scale(.96); } }
+@keyframes notification-icon { from { transform: scale(.45) rotate(-15deg); } to { transform: none; } }
+@keyframes notification-progress { to { transform: scaleX(0); } }
+.notification-card { animation: notification-arrive .7s cubic-bezier(.22,1,.36,1) both; }
+.notification-card[data-leaving="true"] { animation: notification-leave .4s ease-in both; pointer-events: none; }
+.notification-icon { animation: notification-icon .65s cubic-bezier(.34,1.56,.64,1) .15s both; }
+.notification-progress { animation: notification-progress 5.2s linear both; }
+@keyframes draw-check { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+.draw-check { stroke-dasharray: 24; animation: draw-check .65s ease-out .2s both; }
+@keyframes day-in { from { opacity: 0; transform: translateX(var(--from, 12px)); } to { opacity: 1; transform: none; } }
+.day-in { animation: day-in .55s ease-out both; }
+@keyframes float-dot { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+.float-dot { animation: float-dot 8s ease-in-out infinite; }
+@keyframes bob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-4px) rotate(-4deg); } }
+.group:hover .bob-on-hover { animation: bob 1.8s ease-in-out infinite; }
+.hero-word { display: inline-block; animation: word-in 1s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i) * 90ms); }
+@keyframes fade-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes slide-in { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
+@keyframes grow-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes donut-sweep { from { stroke-dashoffset: var(--c); } to { stroke-dashoffset: 0; } }
+.donut-sweep { animation: donut-sweep 1.6s cubic-bezier(.3,.7,.2,1) .2s both; }
+
+.page-enter h1, .page-enter header p { animation: fade-up .8s cubic-bezier(.2,.8,.2,1) both; }
+.page-enter header p { animation-delay: .08s; }
+.page-enter :is(.card, .soft-card) { animation: rise .9s cubic-bezier(.2,.8,.2,1) both; }
+/* stagger: siblings in a grid come in one after another */
+.page-enter :is(.card, .soft-card):nth-child(2) { animation-delay: .07s; }
+.page-enter :is(.card, .soft-card):nth-child(3) { animation-delay: .14s; }
+.page-enter :is(.card, .soft-card):nth-child(4) { animation-delay: .21s; }
+.page-enter :is(.card, .soft-card):nth-child(5) { animation-delay: .28s; }
+.page-enter :is(.card, .soft-card):nth-child(n+6) { animation-delay: .34s; }
+.page-enter :is(.card, .soft-card) ul > li { animation: fade-up .65s ease-out both; animation-delay: .25s; }
+.page-enter :is(.card, .soft-card) ul > li:nth-child(2) { animation-delay: .3s; }
+.page-enter :is(.card, .soft-card) ul > li:nth-child(3) { animation-delay: .35s; }
+.page-enter :is(.card, .soft-card) ul > li:nth-child(4) { animation-delay: .4s; }
+.page-enter :is(.card, .soft-card) ul > li:nth-child(n+5) { animation-delay: .45s; }
+/* bars (usage, availability, month calendar) grow from the left */
+.bar-grow { transform-origin: left; animation: grow-x 1.3s cubic-bezier(.2,.8,.2,1) .25s both; }
+/* sidebar menu slides in when the app opens */
+.menu-enter > a { animation: slide-in .7s cubic-bezier(.2,.8,.2,1) both; }
+.menu-enter > a:nth-child(2) { animation-delay: .04s; } .menu-enter > a:nth-child(3) { animation-delay: .08s; }
+.menu-enter > a:nth-child(4) { animation-delay: .12s; } .menu-enter > a:nth-child(5) { animation-delay: .16s; }
+.menu-enter > a:nth-child(6) { animation-delay: .2s; } .menu-enter > a:nth-child(n+7) { animation-delay: .24s; }
+/* clickable cards lift a little */
+.lift { transition: transform .3s ease, box-shadow .3s ease; }
+.lift:hover { transform: translateY(-3px); box-shadow: 0 2px 4px rgb(23 43 77 / .05), 0 18px 34px -16px rgb(27 70 134 / .35); }
+/* phones have no hover: the same lift, bob and glow play while a finger is on it, and the menu slides in */
+@media (hover: none) {
+  .lift:active { transform: translateY(-3px) scale(.985); box-shadow: 0 2px 4px rgb(23 43 77 / .05), 0 18px 34px -16px rgb(27 70 134 / .35); }
+  .group:active .bob-on-hover { animation: bob 1.8s ease-in-out infinite; }
+  .soft-pill:active { box-shadow: 0 10px 24px -10px rgb(14 116 144 / .55); }
+}
+@keyframes drawer-in { from { transform: translateX(-100%); } to { transform: none; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+.drawer-in { animation: drawer-in .55s cubic-bezier(.2,.8,.2,1) both; }
+.fade-in { animation: fade-in .5s ease both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter *, .menu-enter > a, .bar-grow, .donut-sweep, .hero-word, .toast-in, .draw-check, .day-in, .float-dot, .bob-on-hover, .drawer-in, .fade-in { animation: none !important; }
+  .lift, .lift:hover, .lift:active { transition: none; transform: none; }
+}
+
+/* Twinkling stars on the sign-in background. */
+@keyframes auth-twinkle { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+.auth-twinkle { animation: auth-twinkle 4.5s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .auth-twinkle { animation: none; } }
+
+/* Class directory: restrained depth in the existing blue palette. */
+.schedule-class-card {
+  box-shadow: 0 2px 3px rgb(23 43 77 / .03), 0 9px 22px -16px rgb(27 70 134 / .24);
+  transition: border-color .5s ease, background-color .5s ease, box-shadow .5s ease, transform .5s ease;
+}
+@media (hover: hover) {
+  .schedule-class-card:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -16px rgb(27 70 134 / .4); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .schedule-class-card { transition: none; }
+  .schedule-class-card:hover { transform: none; }
+}
+
+@keyframes schedule-details-in {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.schedule-details-enter { animation: schedule-details-in .8s cubic-bezier(.2,.8,.2,1) both; }
+@media (prefers-reduced-motion: reduce) { .schedule-details-enter { animation: none; } }
+
+.reservation-card { box-shadow: 0 2px 3px rgb(23 43 77 / .03), 0 10px 24px -18px rgb(27 70 134 / .3); transition: border-color .5s ease, background-color .5s ease, box-shadow .5s ease; }
+.reservation-card:hover { box-shadow: 0 12px 26px -18px rgb(27 70 134 / .4); }
+@media (prefers-reduced-motion: reduce) { .reservation-card { transition: none; } }
