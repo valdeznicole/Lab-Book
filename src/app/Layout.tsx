@@ -5,7 +5,6 @@ import StudentBell from '../modules/notifications/ui/StudentBell';
 import { Archive, Bell, MessageCircle, UserRound, Box, CalendarClock, CalendarDays, ClipboardList, LayoutGrid, LogOut, Menu, PanelLeftClose, PanelLeftOpen, QrCode, Users, X } from 'lucide-react';
 import { Crest, useExclusive } from '../shared/ui/ui';
 import IntroSplash from './IntroSplash';
-import WelcomeExperience from './WelcomeExperience';
 import TopBar from './TopBar';
 import { useAuth } from '../modules/auth/hooks/auth';
 import { authRepo } from '../modules/auth/data/repository';
@@ -128,7 +127,7 @@ export default function Layout() {
 
   return (
     <div className="flex min-h-full gap-3 p-0 md:p-3">
-      {pathname === '/' ? <WelcomeExperience key={profile.id} profileId={profile.id} role={profile.role} /> : <IntroSplash />}
+      <IntroSplash />
       <aside data-desktop-sidebar={collapsed ? 'collapsed' : 'expanded'} className={`sticky top-3 hidden h-[calc(100vh-1.5rem)] shrink-0 flex-col rounded-2xl navy-weave shadow-lg transition-[width] duration-400 md:flex print:hidden! ${sidebarSize}`}>
         {sidebarBody}
       </aside>

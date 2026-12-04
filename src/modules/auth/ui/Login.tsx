@@ -5,6 +5,7 @@ import { authRepo } from '../data/repository';
 import { schoolEmail } from '../logic/email';
 import { Alert, Button } from '../../../shared/ui/ui';
 import AuthShell from './AuthShell';
+import WelcomeExperience from '../../../app/WelcomeExperience';
 
 const REMEMBER_KEY = 'comlab-last-email';
 const remembered = () => { try { return localStorage.getItem(REMEMBER_KEY) ?? ''; } catch { return ''; } };
@@ -60,7 +61,8 @@ export default function Login() {
       <h1 className="text-5xl font-extrabold tracking-tight text-[#1e2a6e] lg:text-4xl">Hello!</h1>
       <p className="mt-1 text-sm text-slate-500">Sign in to your <b className="text-[#3b47b8]">ComLab</b> account</p>
 
-      <form onSubmit={submit} className="mt-7 grid gap-5">
+      <WelcomeExperience autoOpen={!remember} />
+      <form onSubmit={submit} className="mt-5 grid gap-5">
         {error && <Alert>{error}</Alert>}
         {info && <p role="status" className="flex gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-900"><MailCheck size={18} className="shrink-0" />{info}</p>}
 
