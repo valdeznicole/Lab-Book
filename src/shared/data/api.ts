@@ -17,6 +17,24 @@ export interface Stats {
 export type StudentInput = Omit<Student, 'id'> & { id?: string };
 export type EventInput = Omit<LabEvent, 'id' | 'owner_id'> & { id?: string };
 
+export interface AppDevice {
+  installationId: string;
+  model: string;
+  androidVersion: string;
+  appVersion: string;
+}
+
+export interface AppActivityRow {
+  account_id: string;
+  installation_id: string;
+  model: string;
+  android_version: string;
+  app_version: string;
+  first_seen_at: string;
+  last_seen_at: string;
+  profiles: Pick<Profile, 'full_name' | 'role'> | null;
+}
+
 export interface Api {
   demo: boolean;
   getSession(): Promise<Profile | null>;
@@ -30,6 +48,8 @@ export interface Api {
   updatePassword(password: string): Promise<void>;
   /** Send the sign-up confirmation email again. */
   resendConfirmation(email: string): Promise<void>;
+  recordAppActivity(profileId: string, device: AppDevice): Promise<void>;
+  listAppActivity(from: number, to: number): Promise<AppActivityRow[]>;
 
   listLabs(): Promise<Lab[]>;
   listPcs(labId?: string): Promise<Pc[]>;

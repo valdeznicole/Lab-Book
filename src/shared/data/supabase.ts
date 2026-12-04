@@ -2,7 +2,7 @@ import { publicOrigin } from '../publicOrigin';
 // Live backend: Supabase Postgres + Auth + Realtime. Security is enforced by RLS and triggers
 // in supabase/migrations; this file only maps rows and errors.
 import { createClient } from '@supabase/supabase-js';
-import type { Api } from './api';
+import type { Api, AppActivityRow } from './api';
 import type { ArchivedItem, CheckIn, ClassSchedule, Pc, PcReport, Profile, Reservation, Contact, Message } from './types';
 import { manilaNow } from '../time';
 
@@ -76,6 +76,16 @@ export function createSupabaseApi(url: string, key: string): Api {
       if (error) throw new Error(/Database error/.test(error.message) ? 'Sign-up failed. Check that you used your @smcbi.edu.ph email.' : error.message);
     },
     async signOut() { await sb.auth.signOut(); },
+    async recordAppActivity(profileId, device) {
+      ok(await sb.rpc('record_app_activity', {
+        p_account_id: profileId, p_installation_id: device.installationId, p_model: device.model,
+        p_android_version: device.androidVersion, p_app_version: device.appVersion,
+      }));
+    },
+    async listAppActivity(from, to) {
+      return ok(await sb.from('app_activity').select('*, profiles(full_name, role)')
+        .order('last_seen_at', { ascending: false }).order('account_id').order('installation_id').range(from, to)) as AppActivityRow[];
+    },
 
     async listLabs() { return ok(await sb.from('labs').select('*').order('id')); },
     async listPcs(labId) {

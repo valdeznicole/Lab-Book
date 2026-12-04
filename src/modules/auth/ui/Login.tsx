@@ -1,4 +1,5 @@
 import { useState, type FormEvent, type InputHTMLAttributes, type KeyboardEvent, type ReactNode } from 'react';
+import { Capacitor } from '@capacitor/core';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Eye, EyeOff, Loader2, Lock, MailCheck, User } from 'lucide-react';
 import { authRepo } from '../data/repository';
@@ -95,6 +96,9 @@ export default function Login() {
           </span>
         </button>
         {unconfirmed && <Button type="button" variant="ghost" disabled={busy} onClick={resend}><MailCheck size={16} />Resend confirmation email</Button>}
+        {Capacitor.getPlatform() === 'android' && !authRepo.demo && (
+          <p className="text-xs text-slate-500">Lab administrators can see your account, phone model, app and Android versions, and when you use the app.</p>
+        )}
       </form>
 
       {authRepo.demo && (

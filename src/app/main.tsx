@@ -8,6 +8,7 @@ import { ConfirmHost, ToastHost } from '../shared/ui/ui';
 import './index.css';
 import { initializeNative } from './native';
 import NativeConnection from './NativeConnection';
+import NativeAppActivity from './NativeAppActivity';
 
 applyTheme(savedTheme()); // before the first paint, so dark mode never flashes white
 initializeNative();
@@ -15,7 +16,7 @@ initializeNative();
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
-      <AuthProvider><App /><ConfirmHost /><ToastHost /><NativeConnection /></AuthProvider>
+      <AuthProvider><App /><ConfirmHost /><ToastHost /><NativeConnection /><NativeAppActivity /></AuthProvider>
     </BrowserRouter>
   </StrictMode>,
 );

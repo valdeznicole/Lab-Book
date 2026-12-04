@@ -93,6 +93,11 @@ export function createMock(storage: Store | null = browserStorage()): Api {
 
   return {
     demo: true,
+    async recordAppActivity() {},
+    async listAppActivity() {
+      if (me().role !== 'admin') throw new Error('Not allowed for your role.');
+      return [];
+    },
 
     async getSession() { return clone(state.profiles.find((p) => p.id === sessionId) ?? null); },
     onAuthChange(cb) { authListeners.add(cb); return () => authListeners.delete(cb); },

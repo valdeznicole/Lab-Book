@@ -55,6 +55,28 @@ beforeEach(async () => { await db.exec('begin'); });
 afterEach(async () => { await db.exec('rollback'); await asUser(null); });
 afterAll(async () => { await db?.close(); });
 
+describe('Android app activity', () => {
+  const installation = '00000000-0000-4000-8000-000000000007';
+  const record = (account: string, version: string) => db.query(
+    'select public.record_app_activity($1, $2, $3, $4, $5)', [account, installation, 'Pixel 8', '15', version],
+  );
+
+  it('updates one installation per account while keeping activity visible only to admins', async () => {
+    await asUser(student);
+    await record(student, '1.5');
+    await record(student, '1.6');
+    expect((await db.query('select account_id from public.app_activity')).rows).toHaveLength(0);
+    await asUser(admin);
+    const rows = (await db.query('select account_id, app_version from public.app_activity')).rows;
+    expect(rows).toEqual([{ account_id: student, app_version: '1.6' }]);
+  });
+
+  it('rejects reports attributed to another account', async () => {
+    await asUser(student);
+    await expect(record(admin, '1.5')).rejects.toThrow(/not allowed/i);
+  });
+});
+
 describe('archived account deletion', () => {
   it('can delete a teacher who authored a past class change without changing its history', async () => {
     await asUser(admin); await addClass();

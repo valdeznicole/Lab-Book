@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import NotificationBell from '../modules/notifications/ui/NotificationBell';
 import StudentBell from '../modules/notifications/ui/StudentBell';
-import { Archive, Bell, MessageCircle, UserRound, Box, CalendarClock, CalendarDays, ClipboardList, LayoutGrid, LogOut, Menu, PanelLeftClose, PanelLeftOpen, QrCode, Users, X } from 'lucide-react';
+import { Archive, Bell, MessageCircle, UserRound, Box, CalendarClock, CalendarDays, ClipboardList, LayoutGrid, LogOut, Menu, PanelLeftClose, PanelLeftOpen, QrCode, Smartphone, Users, X } from 'lucide-react';
 import { Crest, useExclusive } from '../shared/ui/ui';
 import IntroSplash from './IntroSplash';
 import TopBar from './TopBar';
@@ -21,6 +21,7 @@ const NAV: { to: string; label: string; icon: typeof Box; roles: Role[] }[] = [
   { to: '/people/teachers', label: 'People', icon: Users, roles: ['admin'] },
   { to: '/inbox', label: 'Notifications', icon: Bell, roles: ['admin', 'staff', 'student'] },
   { to: '/qr', label: 'PC QR codes', icon: QrCode, roles: ['admin', 'staff'] },
+  { to: '/app-activity', label: 'App activity', icon: Smartphone, roles: ['admin'] },
   { to: '/archive', label: 'Archive', icon: Archive, roles: ['admin'] },
 ];
 
@@ -55,7 +56,7 @@ export default function Layout() {
 
   // Left sidebar menu (all pages, Labs included); `compact` = the collapsed icon rail
   const nav = (compact: boolean) => (
-    <nav className="menu-enter mt-8 grid gap-1">
+    <nav className="menu-enter mt-8 grid min-h-0 gap-1 overflow-y-auto">
       <p className={compact ? 'sr-only' : 'mb-1 px-3 text-[11px] font-medium text-blue-200/80'}>Menu</p>
       {NAV.filter((n) => n.roles.includes(profile.role)).map(({ to, label, icon: Icon }) => (
         <NavLink key={to} to={to} end={to === '/'} title={compact ? label : undefined} aria-label={compact ? label : undefined}
