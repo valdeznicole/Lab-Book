@@ -24,16 +24,21 @@ it('walks a student through QR check-in and remembers completion per account', (
   const seen = render(<WelcomeExperience profileId="student-1" role="student" />);
   expect(screen.queryByRole('dialog', { name: 'Welcome' })).not.toBeInTheDocument();
   seen.unmount();
-  render(<WelcomeExperience profileId="teacher-2" role="teacher" />);
+  render(<WelcomeExperience profileId="student-2" role="student" />);
   expect(screen.getByRole('dialog', { name: 'Welcome' })).toBeInTheDocument();
 });
 
-it('lets a teacher skip the walkthrough without showing it again', () => {
-  const { unmount } = render(<WelcomeExperience profileId="teacher-2" role="teacher" />);
+it('lets a student skip the walkthrough without showing it again', () => {
+  const { unmount } = render(<WelcomeExperience profileId="student-2" role="student" />);
   fireEvent.click(screen.getByRole('button', { name: 'Next' }));
-  expect(screen.getByRole('heading', { name: 'Request a lab' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Check in with a QR code' })).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Skip' }));
   unmount();
-  render(<WelcomeExperience profileId="teacher-2" role="teacher" />);
+  render(<WelcomeExperience profileId="student-2" role="student" />);
+  expect(screen.queryByRole('dialog', { name: 'Welcome' })).not.toBeInTheDocument();
+});
+
+it('does not show onboarding to administrators', () => {
+  render(<WelcomeExperience profileId="admin-1" role="admin" />);
   expect(screen.queryByRole('dialog', { name: 'Welcome' })).not.toBeInTheDocument();
 });

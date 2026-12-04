@@ -4,30 +4,11 @@ import type { Role } from '../shared/data/types';
 import { Button, Modal } from '../shared/ui/ui';
 import IntroSplash, { markIntroPlayed } from './IntroSplash';
 
-const findPc = ['Find a PC', 'Open Labs to check what’s available. Use the floor plan or 3D view, then select a PC for its details.'];
-const schedule = ['Check the schedule', 'Open Class schedule for regular classes or Calendar to see lab activity for a specific day.'];
-const stepsByRole: Record<Role, string[][]> = {
-  student: [
-    findPc,
-    ['Check in with a QR code', 'On Overview, tap Scan PC QR and scan the sticker at your seat during a class or an approved booking.'],
-    ['Book a NetLab PC', 'Open Reservations to request a Networking Laboratory PC and track the approval.'],
-  ],
-  teacher: [
-    findPc,
-    ['Request a lab', 'Open Reservations to request a lab or PC and track the approval.'],
-    schedule,
-  ],
-  staff: [
-    findPc,
-    ['Manage workstations', 'Select a monitor to view a check-in, update its status, or put it under maintenance.'],
-    ['Print station QR codes', 'Open PC QR codes to print labels students can scan at their seats.'],
-  ],
-  admin: [
-    findPc,
-    ['Manage access', 'Open People to review accounts and student records.'],
-    ['Review requests', 'Open Reservations to manage lab requests and Calendar to see when labs are booked.'],
-  ],
-};
+const steps = [
+  ['Find a PC', 'Open Labs to check what’s available. Select a PC for its details.'],
+  ['Check in with a QR code', 'On Overview, tap Scan PC QR and scan the sticker at your seat during a class or an approved booking.'],
+  ['Book a NetLab PC', 'Open Reservations to request a Networking Laboratory PC and track the approval.'],
+] as const;
 
 export default function WelcomeExperience({ profileId, role }: { profileId: string; role: Role }) {
   const key = `lab-book-welcome:${profileId}`;
@@ -35,7 +16,8 @@ export default function WelcomeExperience({ profileId, role }: { profileId: stri
     try { return localStorage.getItem(key) !== '1'; } catch { return true; }
   });
   const [step, setStep] = useState(0);
-  const steps = stepsByRole[role];
+  if (!show || role !== 'student') return <IntroSplash />;
+
   const [title, text] = steps[step];
   const last = step === steps.length - 1;
 
@@ -45,7 +27,6 @@ export default function WelcomeExperience({ profileId, role }: { profileId: stri
     setShow(false);
   };
 
-  if (!show) return <IntroSplash />;
   return (
     <Modal open title="Welcome" onClose={finish} hideClose>
       <div className="grid justify-items-center gap-4 px-2 pt-2 text-center">
