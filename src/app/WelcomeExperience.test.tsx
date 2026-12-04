@@ -11,7 +11,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 it('walks a student through QR check-in and remembers completion on the device', () => {
   const { unmount } = render(<WelcomeExperience />);
-  fireEvent.click(screen.getByRole('button', { name: 'Student', exact: true }));
+  fireEvent.click(screen.getByRole('button', { name: 'Student' }));
   const dialog = within(screen.getByRole('dialog', { name: 'Student guide' }));
   fireEvent.click(dialog.getByRole('button', { name: 'Next' }));
   expect(dialog.getByRole('heading', { name: 'Check in with a QR code' })).toBeInTheDocument();
@@ -29,7 +29,7 @@ it('walks a student through QR check-in and remembers completion on the device',
 
 it('lets a student skip the walkthrough without showing it again', () => {
   const { unmount } = render(<WelcomeExperience />);
-  fireEvent.click(screen.getByRole('button', { name: 'Student', exact: true }));
+  fireEvent.click(screen.getByRole('button', { name: 'Student' }));
   fireEvent.click(screen.getByRole('button', { name: 'Next' }));
   expect(screen.getByRole('heading', { name: 'Check in with a QR code' })).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Skip' }));
@@ -40,7 +40,7 @@ it('lets a student skip the walkthrough without showing it again', () => {
 
 it('bypasses the guide for administrators and leaves it available on shared devices', () => {
   render(<WelcomeExperience />);
-  fireEvent.click(screen.getByRole('button', { name: 'Admin', exact: true }));
+  fireEvent.click(screen.getByRole('button', { name: 'Admin' }));
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Student guide' }));
   expect(screen.getByRole('dialog', { name: 'Student guide' })).toBeInTheDocument();
